@@ -80,7 +80,12 @@ class ConnForm extends React.Component<IConnFormProps, Partial<IDBConn>> {
       db_user,
       db_pass,
       name,
-      errmsg
+      errmsg,
+      access_key,
+      secret_key,
+      region,
+      workgroup,
+      s3_staging_dir
     } = this.state;
     const { trans } = this.props;
     return (
@@ -112,6 +117,7 @@ class ConnForm extends React.Component<IConnFormProps, Partial<IDBConn>> {
               <option value="4">hive</option>
               <option value="5">hive-kerbert</option>
               <option value="6">sqlite</option>
+              <option value="7">AWS Athena</option>
             </select>
           </div>
           {db_type !== '6' && (
@@ -142,12 +148,48 @@ class ConnForm extends React.Component<IConnFormProps, Partial<IDBConn>> {
               />
             </>
           )}
-          <Inp
-            name={trans.__('Database')}
-            value={db_name}
-            placeholder={trans.__('database/schema default connect to')}
-            onChange={this._onChange('db_name')}
-          />
+          {db_type === '7' ? (
+            // AWS Athena specific fields
+            <>
+              <Inp
+                name="Access Key"
+                value={access_key}
+                placeholder="AWS Access Key ID"
+                onChange={this._onChange('access_key')}
+              />
+              <Inp
+                name="Secret Key"
+                value={secret_key}
+                placeholder="AWS Secret Access Key"
+                onChange={this._onChange('secret_key')}
+              />
+              <Inp
+                name="Region"
+                value={region}
+                placeholder="AWS Region (e.g., ap-south-1)"
+                onChange={this._onChange('region')}
+              />
+              <Inp
+                name="Workgroup"
+                value={workgroup}
+                placeholder="Athena Workgroup (default: primary)"
+                onChange={this._onChange('workgroup')}
+              />
+              <Inp
+                name="S3 Staging Dir"
+                value={s3_staging_dir}
+                placeholder="S3 bucket for query results (e.g., s3://bucket/path/)"
+                onChange={this._onChange('s3_staging_dir')}
+              />
+            </>
+          ) : (
+            <Inp
+              name={trans.__('Database')}
+              value={db_name}
+              placeholder={trans.__('database/schema default connect to')}
+              onChange={this._onChange('db_name')}
+            />
+          )}
         </div>
       </div>
     );

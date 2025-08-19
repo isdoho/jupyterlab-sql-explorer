@@ -16,6 +16,7 @@ import pgsqlSvg from '../style/icons/pgsql.svg';
 import mysqlSvg from '../style/icons/mysql.svg';
 import sqliteSvg from '../style/icons/sqlite.svg';
 import oracleSvg from '../style/icons/oracle.svg';
+import athenaSvg from '../style/icons/athena.svg';
 
 export const sqlIcon = new LabIcon({
   name: 'sql-explorer',
@@ -90,6 +91,11 @@ export const sqliteIcon = new LabIcon({
 export const oracleIcon = new LabIcon({
   name: 'sql-explorer:oracle',
   svgstr: oracleSvg
+});
+
+export const athenaIcon = new LabIcon({
+  name: 'sql-explorer:athena',
+  svgstr: athenaSvg
 });
 
 export const deleteIcon = new LabIcon({

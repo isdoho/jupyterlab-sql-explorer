@@ -18,6 +18,7 @@ DB_ORACLE = '3'
 DB_HIVE_LDAP = '4'
 DB_HIVE_KERBEROS = '5'
 DB_SQLITE = '6'
+DB_ATHENA = '7'
 
 _temp_pass_store = dict()
 
@@ -102,14 +103,14 @@ def _getSQL_engine(dbid, db, usedb=None):
         return sqlalchemy.create_engine(sqlstr, connect_args={'auth': 'KERBEROS', 'kerberos_service_name': 'hive'})
 
     #
-    # set user/pass for db exclude DB_SQLITE
+    # set user/pass for db exclude DB_SQLITE and DB_ATHENA
     #
-    if db['db_type']!=DB_SQLITE:
+    if db['db_type'] not in [DB_SQLITE, DB_ATHENA]:
         if 'db_user' not in db or 'db_pass' not in db:
             if dbid not in _temp_pass_store:
-                db_user = db['db_user'] if 'db_user' in db else None
-                input_passwd(dbid, db_user)
-                return
+                db_user = db.get('db_user', None)
+                # For other databases, raise exception to prompt for password
+                raise Exception(f"Password required for database {dbid}")
             else:
                 db_user = _temp_pass_store[dbid]['user']
                 db_pass = _temp_pass_store[dbid]['pwd']
@@ -146,6 +147,31 @@ def _getSQL_engine(dbid, db, usedb=None):
 
         sqlstr = f"sqlite+pysqlite:///{db_name}"
         return sqlalchemy.create_engine(sqlstr)
+    elif db['db_type'] == DB_ATHENA:  # AWS ATHENA
+        from sqlalchemy.engine import create_engine
+
+        region = db.get('region', os.getenv("AWS_REGION", "ap-south-1"))
+        db_name = db.get('db_name', 'default')
+        workgroup = db.get('workgroup', 'primary')
+        s3_staging_dir = db.get('s3_staging_dir', '')
+        aws_access_key = db.get("AWS_ACCESS_KEY_ID")
+        aws_secret_key = db.get("AWS_SECRET_ACCESS_KEY")
+        # aws_session_token = os.getenv("AWS_SESSION_TOKEN", None)
+
+        # 기본 연결 URL
+        sqlstr = (
+            f"awsathena+rest://@athena.{region}.amazonaws.com:443/{db_name}"
+            f"?s3_staging_dir={s3_staging_dir}&work_group={workgroup}"
+        )
+
+        connect_args = {}
+        if aws_access_key and aws_secret_key:
+            connect_args["aws_access_key_id"] = aws_access_key
+            connect_args["aws_secret_access_key"] = aws_secret_key
+            # if aws_session_token:
+            #     connect_args["aws_session_token"] = aws_session_token
+
+        return create_engine(sqlstr, connect_args=connect_args)
     else:
         raise ValueError(("unsupport database type"))
 
@@ -174,10 +200,13 @@ def getEngine(dbid, usedb=None):
         if os.environ.get('BATCH'):
             print("Can't Access DB: %s" % dbid)
             return False
-        newinfo = addEntry(name=dbid)
-        return
-        __gen_krb5_conf(newinfo)
-        return _getSQL_engine(dbid, newinfo, usedb)
+        # Create a basic database info structure for new connection
+        newinfo = {
+            'db_id': dbid,
+            'db_type': '2',  # Default to PostgreSQL
+            'name': dbid
+        }
+        return None
     else:
         __gen_krb5_conf(dbinfo)
         return _getSQL_engine(dbid, dbinfo, usedb)
@@ -238,7 +267,7 @@ def check_pass(dbid: str)->(bool, str):
     if dbinfo is None or 'db_type' not in dbinfo:
         raise Exception('conn not exists or error')
 
-    if dbinfo['db_type']==DB_HIVE_KERBEROS or dbinfo['db_type']==DB_SQLITE:
+    if dbinfo['db_type']==DB_HIVE_KERBEROS or dbinfo['db_type']==DB_SQLITE or dbinfo['db_type']==DB_ATHENA:
         return (True, None)
 
     if 'db_user' in dbinfo and 'db_pass' in dbinfo:

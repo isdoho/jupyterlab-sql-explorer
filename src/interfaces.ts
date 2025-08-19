@@ -4,7 +4,8 @@ export enum ConnType {
   DB_ORACLE = 3,
   DB_HIVE_LDAP = 4,
   DB_HIVE_KERBEROS = 5,
-  DB_SQLITE = 6
+  DB_SQLITE = 6,
+  DB_ATHENA = 7
 }
 
 export interface IDbItem {
@@ -26,6 +27,12 @@ export interface IDBConn {
   db_pass?: string;
   name?: string;
   errmsg?: string;
+  // AWS Athena specific fields
+  access_key?: string;
+  secret_key?: string;
+  region?: string;
+  workgroup?: string;
+  s3_staging_dir?: string;
 }
 
 export interface IPass {

@@ -8,7 +8,7 @@ jupyterlab-sql-explorer is an extensible JupyterLab plugin that enables users to
 
 - Run SQL statements directly in JupyterLab and view the returned results.
 
-- Support for multiple databases, including MySQL, PostgreSQL, Hive, SQLite, ORACLE, and more.
+- Support for multiple databases, including MySQL, PostgreSQL, Hive, SQLite, ORACLE, AWS Athena, and more.
 
 - Edit annotations for data objects and support for both local and shared modes. With jupyterlab-sql-explorer, users can add annotations to data objects such as tables and views. This feature is especially valuable for data analysts working in teams, as it facilitates collaboration and knowledge sharing around specific data assets.
 
@@ -49,6 +49,20 @@ Ensure that each team member follows the steps mentioned above to modify the con
 - JupyterLab >= 4.0 : for JupyterLab 3.x please use version 0.1.x
 - sqlalchemy >1.4
 
+## Database Connections
+
+### AWS Athena
+
+To connect to AWS Athena, you need to provide the following information:
+
+1. **Access Key ID**: Your AWS access key
+2. **Secret Access Key**: Your AWS secret key  
+3. **Region**: AWS region (e.g., ap-south-1, us-east-1)
+4. **Workgroup**: Athena workgroup (default: primary)
+5. **S3 Staging Directory**: S3 bucket path for query results (e.g., s3://my-bucket/athena-results/)
+
+The connection will use the Athena JDBC driver and pyathena library for optimal performance.
+
 ## Install
 
 To install the extension, execute:
@@ -61,6 +75,7 @@ or install with special database driver,
 
 ```bash
 pip install jupyterlab-sql-explorer[hive]
+pip install jupyterlab-sql-explorer[athena]
 ```
 
 ## Uninstall
