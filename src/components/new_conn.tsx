@@ -120,7 +120,7 @@ class ConnForm extends React.Component<IConnFormProps, Partial<IDBConn>> {
               <option value="7">AWS Athena</option>
             </select>
           </div>
-          {db_type !== '6' && (
+          {db_type !== '6' && db_type !== '7' && (
             <>
               <Inp
                 name={trans.__('IP')}
